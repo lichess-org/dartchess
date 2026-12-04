@@ -62,14 +62,15 @@ void main() {
     });
 
     test('movetext results respect the root and declared headers', () {
-      for (final entry in {
-        '1. e4 e5 1/2-1/2': '1/2-1/2',
-        '1. e4 e5 1-0': '1-0',
-        '1. e4 e5 0-1': '0-1',
-        '[Result "1-0"]\n\n1. e4 e5 *': '1-0',
-        '1. e4 {1/2-1/2} e5 *': '*',
-        '1. e4 (1. d4 1/2-1/2) e5 *': '*',
-      }.entries) {
+      for (final entry
+          in {
+            '1. e4 e5 1/2-1/2': '1/2-1/2',
+            '1. e4 e5 1-0': '1-0',
+            '1. e4 e5 0-1': '0-1',
+            '[Result "1-0"]\n\n1. e4 e5 *': '1-0',
+            '1. e4 {1/2-1/2} e5 *': '*',
+            '1. e4 (1. d4 1/2-1/2) e5 *': '*',
+          }.entries) {
         expect(PgnGame.parsePgn(entry.key).headers['Result'], entry.value);
       }
     });
