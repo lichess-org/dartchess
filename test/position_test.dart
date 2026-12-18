@@ -62,6 +62,12 @@ void main() {
         expect(pos.normalizeMove(move).uci, uci);
       }
     });
+    test('normalizeMove leaves drop moves unchanged', () {
+      final pos = Crazyhouse.fromSetup(Setup.parseFen('4k3/8/8/8/8/8/8/4K3[N] w - - 0 1'));
+      const move = DropMove(to: Square.f3, role: Role.knight);
+
+      expect(pos.normalizeMove(move), move);
+    });
   });
 
   group('san', () {
