@@ -1,3 +1,9 @@
+## 0.15.1
+
+- Allow `Move` instead of `NormalMove` in `Position.normalizeMove`. This allows
+using `Position.normalizeMove` with drop moves in crazyhouse variant (it leaves
+them unchanged).
+
 ## 0.15.0
 
 **Breaking changes:**
