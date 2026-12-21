@@ -634,12 +634,13 @@ abstract class Position {
     }
   }
 
-  /// Normalize a [NormalMove] to avoid castling inconsistencies.
+  /// Normalize a [Move] to avoid castling inconsistencies.
   ///
   /// The normalized form of a castling move is the king-to-rook move.
   ///
   /// This method does not check if the move is legal.
-  Move normalizeMove(NormalMove move) {
+  Move normalizeMove(Move move) {
+    if (move is! NormalMove) return move;
     final side = _getCastlingSide(move);
     if (side == null) return move;
     final castlingRook = castles.rookOf(turn, side);
