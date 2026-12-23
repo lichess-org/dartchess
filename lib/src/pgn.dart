@@ -806,6 +806,7 @@ class _PgnParser {
   void _handleLine() {
     var freshLine = true;
     var line = _lineBuf.join();
+    var cursor = 0;
     _lineBuf = [];
     continuedLine:
     for (;;) {
@@ -863,7 +864,7 @@ class _PgnParser {
             final tokenRegex = RegExp(
               r'(?:[NBKRQ]?[a-h]?[1-8]?[-x]?[a-h][1-8](?:=?[nbrqkNBRQK])?|[pnbrqkPNBRQK]?@[a-h][1-8]|O-O-O|0-0-0|O-O|0-0)[+#]?|--|Z0|0000|@@@@|{|;|\$\d{1,4}|[?!]{1,2}|\(|\)|\*|1-0|0-1|1\/2-1\/2/',
             );
-            final matches = tokenRegex.allMatches(line);
+            final matches = tokenRegex.allMatches(line, cursor);
             for (final match in matches) {
               final frame = _stack[_stack.length - 1];
               var token = match[0];
@@ -893,14 +894,10 @@ class _PgnParser {
                 } else if (token == ')') {
                   if (_stack.length > 1) _stack.removeLast();
                 } else if (token == '{') {
-                  final openIndex = match.end;
                   _state = _ParserState.comment;
-                  if (openIndex < line.length) {
-                    final beginIndex = line[openIndex] == ' ' ? openIndex + 1 : openIndex;
-                    line = line.substring(beginIndex);
-                  } else if (openIndex == line.length) {
-                    return;
-                  }
+                  cursor = match.end;
+                  if (cursor == line.length) return;
+                  if (line[cursor] == ' ') cursor++;
                   continue continuedLine;
                 } else {
                   if (token == 'Z0' || token == '0000' || token == '@@@@') {
@@ -928,16 +925,16 @@ class _PgnParser {
             if (!parseMoves) {
               return;
             }
-            final closeIndex = line.indexOf('}');
+            final closeIndex = line.indexOf('}', cursor);
             if (closeIndex == -1) {
-              _commentBuf.add(line);
+              _commentBuf.add(line.substring(cursor));
               return;
             } else {
               final endIndex =
-                  closeIndex > 0 && line[closeIndex - 1] == ' ' ? closeIndex - 1 : closeIndex;
-              _commentBuf.add(line.substring(0, endIndex));
+                  closeIndex > cursor && line[closeIndex - 1] == ' ' ? closeIndex - 1 : closeIndex;
+              _commentBuf.add(line.substring(cursor, endIndex));
               _handleComment();
-              line = line.substring(closeIndex);
+              cursor = closeIndex + 1;
               _state = _ParserState.moves;
               freshLine = false;
             }

@@ -308,6 +308,48 @@ void main() {
       );
     });
 
+    test('parse 8000 consecutive comments and subsequent moves on one line', () {
+      final comments = List.generate(8000, (i) => 'comment $i');
+      final line = comments.map((comment) => '{$comment}').join(' ');
+      final game = PgnGame.parsePgn('1. e4 $line e5 2. Nf3 *');
+      final moves = game.moves.mainline().toList();
+
+      expect(moves.first.comments, comments);
+      expect(moves.map((move) => move.san).toList(), ['e4', 'e5', 'Nf3']);
+    });
+
+    test('parse adjacent comments including an empty comment before the first move', () {
+      final game = PgnGame.parsePgn('{first}{}{last}1. e4 *');
+
+      expect(game.comments, ['first', '', 'last']);
+      expect(game.moves.mainline().single.san, 'e4');
+    });
+
+    test('resume parsing adjacent comments and moves after a multiline comment', () {
+      final game = PgnGame.parsePgn('1. e4 { first\nsecond }{third}e5 *');
+      final moves = game.moves.mainline().toList();
+
+      expect(moves.first.comments, ['first\nsecond', 'third']);
+      expect(moves[1].san, 'e5');
+    });
+
+    test('keep starting and move comments inside a variation', () {
+      final game = PgnGame.parsePgn('1. e4 ({alternative} 1. d4 {one}{two} d5) e5 *');
+      final variation = game.moves.children[1];
+
+      expect(variation.data.san, 'd4');
+      expect(variation.data.startingComments, ['alternative']);
+      expect(variation.data.comments, ['one', 'two']);
+      expect(variation.children.single.data.san, 'd5');
+      expect(game.moves.mainline().map((move) => move.san).toList(), ['e4', 'e5']);
+    });
+
+    test('keep an unclosed comment through the end of input', () {
+      final game = PgnGame.parsePgn('1. e4 {closed}{ unfinished\ne5 *');
+
+      expect(game.moves.mainline().single.comments, ['closed', 'unfinished\ne5 *']);
+    });
+
     test('Parse initial game comments', () {
       final String data = File('./data/wcc_2023.pgn').readAsStringSync();
       final game = PgnGame.parsePgn(data);
