@@ -61,6 +61,20 @@ void main() {
       expect(game.moves.children.length, 0);
     });
 
+    test('movetext results respect the root and declared headers', () {
+      for (final entry
+          in {
+            '1. e4 e5 1/2-1/2': '1/2-1/2',
+            '1. e4 e5 1-0': '1-0',
+            '1. e4 e5 0-1': '0-1',
+            '[Result "1-0"]\n\n1. e4 e5 *': '1-0',
+            '1. e4 {1/2-1/2} e5 *': '*',
+            '1. e4 (1. d4 1/2-1/2) e5 *': '*',
+          }.entries) {
+        expect(PgnGame.parsePgn(entry.key).headers['Result'], entry.value);
+      }
+    });
+
     test('parse pgn roundtrip', () {
       const pgn = '1. e4 \ne5\nNf3 {foo\n  bar baz } 1-0';
       final game = PgnGame.parsePgn(pgn, initHeaders: PgnGame.emptyHeaders);
